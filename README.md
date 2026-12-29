@@ -2,7 +2,7 @@
 
 Idle game CryptoRastas, com a estética do Rastetris. HTML/CSS/JS puro, sem build e sem dependências.
 
-- **Jogar:** abra `index.html`, ou publique a pasta como site estático (Vercel ou GitHub Pages).
+- **Jogar:** https://rastaball.vercel.app (ou abra `index.html`). Cada push na `main` publica sozinho.
 - **Balanceamento:** constantes no topo de `js/core.js`. Confira com `node tests/sim.js 2` (horas simuladas).
 - **Resistência e bola:** `DMG`, `HITS` e `BALL` em `js/core.js`; `node tests/hits.js` confere as 6 batidas.
 - **Ritmo:** `node tests/voltas.js <semente> <horas>` mostra o tempo de cada fase por volta (alvo: 5 min ou mais, cerca de 10 voltas); `node tests/armas.js <nível>` compara as armas. `MIN_HITS` é o piso de batidas por bloco.
