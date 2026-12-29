@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RASTABALL</title>
+<meta name="description" content="Idle game CryptoRastas: a bola quebra os blocos sozinha, você só sobe o som.">
+<meta name="theme-color" content="#030805">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <section id="stage" aria-label="Rastaball">
+    <canvas id="game"></canvas>
+    <header id="hud">
+      <div class="hud-l">
+        <button class="ib" id="b-gear"></button>
+        <button class="ib" id="b-zoom"></button>
+        <button class="ib boost" id="b-boost"><span id="boost-t"></span></button>
+      </div>
+      <div class="hud-c">
+        <div id="logo" aria-label="RASTABALL"></div>
+        <div id="vibes"><img class="px" id="vibes-i" alt="VIBES"><b id="vibes-n">0</b></div>
+        <div id="rate"></div>
+      </div>
+      <div class="hud-r">
+        <canvas id="mini" width="24" height="24"></canvas>
+        <div id="where"></div>
+      </div>
+    </header>
+    <div id="prog"><i></i><span></span></div>
+    <div id="offer" hidden></div>
+    <div id="toasts" aria-live="polite"></div>
+  </section>
+  <section id="dock">
+    <div id="riddims"></div>
+    <div id="panel"></div>
+    <nav id="nav"></nav>
+  </section>
+</div>
+<div id="modal" hidden></div>
+<script src="js/avatars.js"></script>
+<script src="js/core.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/colecao.js"></script>
+<script src="js/crowd.js"></script>
+<script src="js/text.js"></script>
+<script src="js/render.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

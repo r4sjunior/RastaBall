@@ -1,0 +1,2 @@
+// Confere: no nível inicial, quantas batidas (sem crítico) quebram cada bloco da fase 1.
+const C = require("../js/core.js"), g = new C.Game(null, 1), c = g.c, H = {}; for (let i = 0; i < c.hp.length; i++) if (c.max[i]) { const n = Math.ceil(c.max[i] / g.dmg() - 1e-9); H[n] = (H[n] || 0) + 1; } console.log("batidas por bloco:", H, "dano da bola:", g.dmg()); process.exit(Object.keys(H).join() === "6" ? 0 : 1);

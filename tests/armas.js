@@ -1,0 +1,2 @@
+// Rendimento de cada arma, em "batidas da bola por segundo" (mesmo nível, 60 s na fase 6).
+const C = require("../js/core.js"), W = Object.keys(C.WEAPONS), base = {}; for (const w of [null, ...W]) { const g = new C.Game(null, 7); g.s.autoR = false; g.s.offer = null; g.s.weapons = w ? { [w]: +process.argv[2] || 1 } : {}; g.s.ups.dmg = 200; g.load(5); g.dealt = {}; while (g.t < 60) { g.step(1 / 60); g.ev.length = 0; } console.log((w || "só bola").padEnd(8), Object.entries(g.dealt).map(([k, v]) => k + " " + (v / 60).toFixed(2)).join("  ")); }
