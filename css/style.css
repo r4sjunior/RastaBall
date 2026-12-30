@@ -63,7 +63,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #ph .ib i { width: 9px; height: 9px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
 #panel { height: min(34dvh, 420px); overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid #3f6b4a; }
-#nav button { height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 17px/1 var(--tx); letter-spacing: .5px; color: var(--mut); position: relative; border: 1px solid var(--line); background: #050c08; }
+#nav button { white-space: nowrap; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 17px/1 var(--tx); letter-spacing: .5px; color: var(--mut); position: relative; border: 1px solid var(--line); background: #050c08; }
 #nav button.on { border-color: var(--green); color: #fff; background: #07170d; box-shadow: inset 0 0 14px rgba(34,197,94,.18); }
 #nav .boost, #nav .boost.on { border-color: #b87a00; background: #2a1c02; color: var(--gold); } #nav .boost.ready { animation: pulse 1.8s infinite; } #nav .boost.wait { border-color: #4d3a10; background: #120d03; color: #a68a45; } .boost.wait img { opacity: .4; }
 #nav em { position: absolute; top: -4px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; background: var(--red); color: #fff; font: 17px/17px var(--tx); text-align: center; border-radius: 9px; }
