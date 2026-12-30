@@ -1,4 +1,4 @@
-// Ícones 8x8 em bitmap, no mesmo espírito dos sprites do Rastetris.
+// Ícones: bitmaps 8x8 no espírito do Rastetris, transformados em sprites sombreados.
 var ICONS = (function () {
   const I = {
     dmg: "...XX.....XXXX...XXXXXX.XXXXXXXX...XX......XX......XX......XX...",
@@ -36,7 +36,16 @@ var ICONS = (function () {
     mission: ".XXXXXX.X......XX.XXXX.XX......XX.XXXX.XX......XX.XX...X.XXXXXX.",
     lock: "..XXXX...X....X..X....X.XXXXXXXXXXX..XXXXXX..XXXXXXXXXXXXXXXXXXX",
   };
-  const cache = {};
-  function url(k, color) { const id = k + color; if (cache[id]) return cache[id]; const c = document.createElement("canvas"); c.width = c.height = 8; const x = c.getContext("2d"); x.fillStyle = color; const s = I[k] || I.vibes; for (let i = 0; i < 64; i++) if (s[i] === "X") x.fillRect(i % 8, i >> 3, 1, 1); return (cache[id] = c.toDataURL()); }
-  return { url, img: (k, color, size = 24) => `<img class="px" alt="" width="${size}" height="${size}" src="${url(k, color || "#FFD700")}">`, raw: I };
+  // O bitmap 8x8 dobra para 16x16 com cantos suavizados (EPX) e ganha contorno, luz em cima e sombra embaixo.
+  const cache = {}, urls = {};
+  function sprite(k, color) {
+    const id = k + color; if (cache[id]) return cache[id]; const s = I[k] || I.vibes, at = (x, y) => x >= 0 && y >= 0 && x < 8 && y < 8 && s[y * 8 + x] === "X", N = 18, m = new Uint8Array(N * N);
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const P = at(x, y), A = at(x, y - 1), B = at(x + 1, y), C = at(x - 1, y), D = at(x, y + 1), o = (y * 2 + 1) * N + x * 2 + 1; m[o] = C === A && C !== D && A !== B ? A : P; m[o + 1] = A === B && A !== C && B !== D ? B : P; m[o + N] = D === C && D !== B && C !== A ? C : P; m[o + N + 1] = B === D && B !== A && D !== C ? D : P; }
+    if (k === "gear") for (let y = 1; y < 17; y++) for (let x = 1; x < 17; x++) { const a = x - 8.5, b = y - 8.5, d = Math.hypot(a, b); m[y * N + x] = d > 2.6 && d < (Math.cos(Math.atan2(b, a) * 8) > 0.1 ? 8.3 : 6) ? 1 : 0; }
+    const c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"), on = (x, y) => x >= 0 && y >= 0 && x < N && y < N && m[y * N + x];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (on(x, y)) g.fillStyle = !on(x, y - 1) ? SKIN.claro(color, 0.7) : !on(x, y + 1) ? SKIN.escuro(color, 0.45) : y < 7 ? SKIN.claro(color, 0.22) : y > 12 ? SKIN.escuro(color, 0.2) : color; else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1) || on(x - 1, y - 1) || on(x + 1, y - 1)) g.fillStyle = "#0b0705"; else continue; g.fillRect(x, y, 1, 1); }
+    return (cache[id] = c);
+  }
+  const url = (k, color) => urls[k + color] || (urls[k + color] = sprite(k, color).toDataURL());
+  return { url, sprite, img: (k, color, size = 36) => `<img class="px" alt="" width="${size}" height="${size}" src="${url(k, color || "#FFD700")}">` };
 })();

@@ -1,5 +1,5 @@
 // Rede primeiro; cache só para jogar sem internet.
-const C = "rastaball-9", F = ["./", "index.html", "css/style.css", "manifest.webmanifest", "assets/PressStart2P.ttf", "assets/VT323.ttf", "assets/icon-192.png", "assets/colecao.png", ...["avatars", "core", "colecao", "crowd", "icons", "text", "render", "sfx", "ui", "main"].map((f) => `js/${f}.js`)];
+const C = "rastaball-10", F = ["./", "index.html", "css/style.css", "manifest.webmanifest", "assets/PressStart2P.ttf", "assets/VT323.ttf", "assets/icon-192.png", "assets/colecao.png", ...["avatars", "core", "colecao", "crowd", "skin", "icons", "text", "render", "sfx", "ui", "main"].map((f) => `js/${f}.js`)];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(F))); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("rastaball-") && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => { if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return; e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const k = r.clone(); caches.open(C).then((c) => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }))); });

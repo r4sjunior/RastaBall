@@ -16,27 +16,27 @@
     <canvas id="game"></canvas>
     <header id="hud">
       <div class="hud-l">
-        <div id="zc"></div>
-        <button class="ib" id="b-gear"></button>
-        <button class="ib" id="b-zoom"></button>
+        <button class="ib bt" id="b-gear"></button>
+        <button class="ib bt" id="b-zoom"></button>
       </div>
       <div class="hud-c">
         <div id="logo" aria-label="RASTABALL"></div>
         <div id="vibes"><img class="px" id="vibes-i" alt="VIBES"><b id="vibes-n">0</b></div>
         <div id="rate"></div>
+        <div id="prog"><i></i><span></span></div>
       </div>
       <div class="hud-r">
-        <canvas id="mini" width="24" height="24"></canvas>
+        <div id="frame"><canvas id="mini" width="24" height="24"></canvas></div>
         <div id="where"></div>
+        <div id="zc"></div>
       </div>
     </header>
-    <div id="prog"><i></i></div>
     <div id="offer" hidden></div>
     <div id="toasts" aria-live="polite"></div>
   </section>
   <section id="dock">
     <div id="riddims"></div>
-    <div id="ph"><span></span><button class="ib br" id="b-fold"></button></div>
+    <div id="ph"><span></span><button class="ib bt" id="b-fold"></button></div>
     <div id="panel"></div>
     <nav id="nav"></nav>
   </section>
@@ -44,6 +44,7 @@
 <div id="modal" hidden></div>
 <script src="js/avatars.js"></script>
 <script src="js/core.js"></script>
+<script src="js/skin.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/colecao.js"></script>
 <script src="js/crowd.js"></script>

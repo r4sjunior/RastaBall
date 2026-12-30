@@ -1,5 +1,5 @@
-// Teste no navegador real, em 4 partes independentes (podem rodar ao mesmo tempo).
-// Uso: node tests/shots.js <pasta de saída> <caminho do playwright> <inicio|chefe|telas|responsivo>
+// Teste no navegador real, em 5 partes independentes (podem rodar ao mesmo tempo).
+// Uso: node tests/shots.js <pasta de saída> <caminho do playwright> <inicio|chefe|telas|responsivo|parado>
 const http = require("http"), fs = require("fs"), path = require("path"), [, , out, pw, part] = process.argv, { chromium } = require(pw), root = path.join(__dirname, "..");
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".ttf": "font/ttf", ".png": "image/png", ".webmanifest": "application/json" };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split("?")[0].replace(/\/$/, "/index.html")); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": mime[path.extname(f)] || "text/plain" }); r.end(d); }); }).listen(0);
@@ -26,6 +26,10 @@ const PARTS = {
     const d = await page(1366, 768, false); await d.click("#modal .big"); await d.evaluate(() => { G.s.weapons = { tetro: 9, smoke: 10, vinyl: 4 }; G.s.offer = null; G.s.ups.dmg = 10; G.s.n = 5; G.load(5); G.s.opt.zoom = false; }); await d.waitForTimeout(4000); await shot(d, "14-desktop");
     log("fps:", (await d.evaluate(() => new Promise((r) => { let n = 0, t = performance.now(); const f = () => (++n, performance.now() - t > 3000 ? r(n / 3) : requestAnimationFrame(f)); f(); }))).toFixed(0));
     const s = await page(360, 640, true); await s.click("#modal .big"); await s.waitForTimeout(2200); await shot(s, "15-pequeno"); log("rolagem lateral:", await s.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+  },
+  async parado() { // 1 minuto sem tocar: visão distante; um toque: volta a seguir a bola
+    const p = await page(390, 844, true, 1), v = () => p.evaluate(() => { const a = RENDER.toWorld(0, 0), b = RENDER.toWorld(innerWidth, 0); return +(b[0] - a[0]).toFixed(1); }); await p.click("#modal .big"); await p.waitForTimeout(3000); const perto = await v(); await p.waitForTimeout(53000); const antes = await v(); await p.waitForTimeout(8500); const longe = await v(); await shot(p, "16-parado");
+    await p.touchscreen.tap(200, 330); await p.waitForTimeout(3000); const volta = await v(); await p.waitForTimeout(100); log("largura vista em blocos (perto, 56 s, 64 s, depois do toque):", perto, antes, longe, volta); if (Math.abs(antes - perto) > 1 || longe < perto * 1.8 || Math.abs(volta - perto) > 1 || !(await p.evaluate(() => G.s.opt.zoom))) throw new Error("visão distante");
   },
   async responsivo() { // o jogo ocupa a janela toda e nada da interface sai dela, com o painel aberto e fechado
     const T = [[320, 568], [360, 740], [412, 915], [844, 390], [667, 375], [768, 1024], [1024, 768], [1366, 768], [1920, 1080]]; let ruins = 0;
