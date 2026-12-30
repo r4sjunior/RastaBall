@@ -9,15 +9,16 @@ var UI = (function () {
 
   function chrome() {
     $("#logo").innerHTML = "RASTABALL".split("").map((c, i) => `<span style="color:${["#ef4444", "#FFD700", "#22c55e"][i % 3]}">${c}</span>`).join("");
-    $("#vibes-i").src = ICONS.url("vibes", "#22c55e"); $("#vibes-i").width = 24;
+    $("#vibes-i").src = ICONS.url("vibes", "#22c55e"); $("#vibes-i").width = 24; document.documentElement.style.setProperty("--ico", `url(${ICONS.url("vibes", "#22c55e")})`);
     const ib = (id, ic, col, lab) => { const b = $(id); b.querySelector("img")?.remove(); b.insertAdjacentHTML("afterbegin", img(ic, col, 24)); b.setAttribute("aria-label", lab); b.title = lab; };
-    ib("#b-gear", "gear", "#a3c4a3", L("Ajustes", "Settings")); ib("#b-zoom", "zoom", "#a3c4a3", L("Seguir a bola", "Follow the ball")); ib("#b-boost", "boost", "#FFD700", L("Dobro de vibes por 3 minutos", "Double vibes for 3 minutes"));
+    ib("#b-gear", "gear", "#a3c4a3", L("Ajustes", "Settings")); ib("#b-zoom", "zoom", "#a3c4a3", L("Seguir a bola", "Follow the ball")); $("#zc").innerHTML = img("zion", "#FFD700", 16) + "<b></b>"; $("#zc").title = "ZION"; $("#b-fold").setAttribute("aria-label", L("Abrir ou fechar o painel", "Open or close the panel")); $("#b-fold").innerHTML = "<i></i>";
     $("#riddims").innerHTML = `<div id="energy"><i></i></div>` + Object.keys(RIDDIMS).map((k) => { const [n, d] = TXT.riddims[k](); return `<button class="rd" data-r="${k}" style="--c:${RIDDIMS[k].color}" title="${n}: ${d}" aria-label="${n}: ${d}"><i></i>${img(k, RIDDIMS[k].color, 24)}<span></span></button>`; }).join("") + `<button class="rd auto" id="autoR">AUTO</button>`;
-    $("#nav").innerHTML = [["arsenal", "dmg", "ARSENAL"], ["rastas", "crownless", "RASTAS"], ["mission", "mission", L("TAREFAS", "MISSIONS")], ["zion", "zion", "ZION"]].map(([k, i, t]) => `<button data-t="${k}">${k === "rastas" ? `<img class="px" alt="" width="24" height="24" src="${RENDER.cards[0]}">` : img(i, "#FFD700", 22)}<span>${t}</span></button>`).join("");
+    $("#nav").innerHTML = [["arsenal", "dmg", "ARSENAL"], ["rastas", "crownless", "RASTAS"], ["boost"], ["mission", "mission", L("TAREFAS", "MISSIONS")], ["zion", "zion", "ZION"]].map(([k, i, t]) => k === "boost" ? `<button class="boost" id="b-boost" aria-label="${L("Dobro de vibes por 3 minutos", "Double vibes for 3 minutes")}">${img("boost", "#FFD700", 22)}<span id="boost-t"></span></button>` : `<button data-t="${k}">${k === "rastas" ? `<img class="px" alt="" width="24" height="24" src="${RENDER.cards[0]}">` : img(i, "#FFD700", 22)}<span>${t}</span></button>`).join("");
     sig = "";
   }
 
   const row = (k, ic, col, name, extra = "") => `<div class="row" data-k="${k}" style="--c:${col}"><div class="ic">${img(ic, col, 24)}</div><div><h4>${name}<small></small></h4><p></p>${extra}</div><button class="buy"></button></div>`;
+  const pips = `<div class="pips"><i></i><i></i><i></i></div>`;
   const ml = `<div class="ml"><i></i></div>`;
 
   // quantos níveis cabem no bolso (×1, ×10 ou MÁX)
@@ -28,8 +29,8 @@ var UI = (function () {
       html() {
         const own = Object.keys(g.s.weapons), free = g.slots() - own.length;
         return `<div class="bar">${[1, 10, "max"].map((m) => `<button class="chip ${m === mult ? "on" : ""}" data-m="${m}">${m === "max" ? "MAX" : "x" + m}</button>`).join("")}<span class="sp"></span>${g.P("auto") ? `<button class="chip" id="autoU">AUTO</button>` : ""}</div>` +
-          ["dmg", "speed", "crit", "vibes"].map((k) => row("u:" + k, k, UPC[k], TXT.ups[k]()[0], "")).join("") + own.map((k) => row("w:" + k, k, WEAPONS[k].color, TXT.weapons[k]()[0], ml)).join("") +
-          (free > 0 ? `<div class="empty">${g.s.offer ? L("Escolha sua próxima arma ali em cima", "Pick your next weapon up there") : L("Limpe a fase para ganhar outra arma", "Clear the stage to earn another weapon")}</div>` : `<p class="hint">${L("Espaços de arma cheios. Abra mais em ZION.", "Weapon slots full. Open more in ZION.")}</p>`);
+          ["dmg", "speed", "crit", "vibes"].map((k) => row("u:" + k, k, UPC[k], TXT.ups[k]()[0], "")).join("") + own.map((k) => row("w:" + k, k, WEAPONS[k].color, TXT.weapons[k]()[0], ml + pips)).join("") +
+          (free > 0 ? `<div class="empty">${g.s.offer ? L("Escolha sua próxima arma na tela do jogo", "Pick your next weapon on the game screen") : L("Limpe a fase para ganhar outra arma", "Clear the stage to earn another weapon")}</div>` : `<p class="hint">${L("Espaços de arma cheios. Abra mais em ZION.", "Weapon slots full. Open more in ZION.")}</p>`);
       },
       upd() {
         cls($("#autoU"), "on", g.s.autoU);
@@ -37,8 +38,8 @@ var UI = (function () {
           set(r.lv, L("NV ", "LV ") + lv);
           const D = g.dmg(), d1 = (v) => (v < 1000 ? v.toFixed(1) : fmt(v)); let a, b; if (w) { a = d1(D * g.wpow(k)); b = d1(D * g.wpow(k, to)); } else if (k === "dmg") { a = d1(g.dmg()); b = d1(g.dmg(to)); } else if (k === "speed") { a = pct(g.speed() / 30); b = "+" + 1.5 * p.n + "%"; } else if (k === "crit") { a = pct(g.crit()); b = "+" + p.n + "%"; } else { a = "x" + g.vmul().toFixed(2); b = "x" + g.vmul(to).toFixed(2); }
           set(r.p, lv >= max ? a : `${a} > ${b}${w ? " " + L("dano", "damage") : ""}`);
-          if (r.ml) r.ml.style.transform = `scaleX(${lv >= 60 ? 1 : (lv % 20) / 20})`;
-          const ok = g.s.vibes >= p.c && p.n > 0, mx = lv >= max; cls(r.b, "ok", ok); cls(r.b, "max", mx); set(r.b, mx ? "MAX" : fmt(p.c) + (p.n > 1 ? "  +" + p.n : "")); }
+          if (r.ml) r.ml.style.transform = `scaleX(${lv >= 60 ? 1 : (lv % 20) / 20})`; if (r.pi) r.pi.forEach((e, i) => cls(e, "on", lv >= (i + 1) * 20));
+          const ok = g.s.vibes >= p.c && p.n > 0, mx = lv >= max; cls(r.b, "ok", ok); cls(r.b, "max", mx); set(r.b, mx ? "MAX" : fmt(p.c) + (p.n > 1 ? "  +" + p.n : "")); cls(r.b, "cost", !mx); }
       },
       buy(key) { const [t, k] = key.split(":"), w = t === "w", lv = w ? g.s.weapons[k] : g.s.ups[k], p = plan((l) => (w ? g.wCost(k, l) : g.upCost(k, l)), lv, w ? Infinity : UPS[k].max, g.s.vibes); if (g.s.vibes < p.c) return false; for (let i = 0; i < p.n; i++) if (!(w ? g.buyW(k) : g.buyUp(k))) break; return p.n > 0; } },
 
@@ -60,22 +61,23 @@ var UI = (function () {
   };
 
   function panel() {
-    const P = PANELS[tab], s = tab + LANG + P.sig(); if (s !== sig) { const el = $("#panel"), keep = sig.startsWith(tab) ? el.scrollTop : 0; sig = s; el.innerHTML = P.html(); el.scrollTop = keep; rows = [...el.querySelectorAll(".row")].map((e) => ({ k: e.dataset.k, lv: e.querySelector("h4 small"), p: e.querySelector("p"), ml: e.querySelector(".ml i"), b: e.querySelector(".buy") })); } P.upd();
+    const P = PANELS[tab], s = tab + LANG + P.sig(); if (s !== sig) { const el = $("#panel"), keep = sig.startsWith(tab) ? el.scrollTop : 0; sig = s; el.innerHTML = P.html(); el.scrollTop = keep; rows = [...el.querySelectorAll(".row")].map((e) => ({ k: e.dataset.k, lv: e.querySelector("h4 small"), p: e.querySelector("p"), ml: e.querySelector(".ml i"), pi: e.querySelectorAll(".pips i"), b: e.querySelector(".buy") })); } P.upd();
   }
   function offer() {
-    const o = g.s.offer, el = $("#offer"), k = o ? o.join() + LANG : ""; if (el._k === k) return; el._k = k; el.hidden = !o; RENDER.pad.b = o ? 150 : 24;
+    const o = g.s.offer, el = $("#offer"), k = o ? o.join() + LANG : ""; if (el._k === k) return; el._k = k; el.hidden = !o; RENDER.pad.o = o ? 140 : 0;
     if (o) el.innerHTML = `<h3>${L("ESCOLHA UMA ARMA", "PICK A WEAPON")}</h3><div>${o.map((w) => { const [n, d] = TXT.weapons[w](); return `<button data-w="${w}" style="--c:${WEAPONS[w].color}">${img(w, WEAPONS[w].color, 32)}<div style="display:block"><b>${n}</b><span>${d}</span></div></button>`; }).join("")}</div>`;
   }
 
   api.tick = function () {
-    const s = g.s, c = g.c, now = Date.now(); set($("#vibes-n"), fmt(s.vibes)); set($("#rate"), fmt(s.rate) + L(" por segundo", " per second"));
-    set($("#where"), L("Setor ", "Sector ") + (c.sector + 1) + " · " + ((c.n % B.SECTOR) + 1) + "/" + B.SECTOR); const q = 1 - c.alive / c.total; $("#prog i").style.transform = `scaleX(${q})`; set($("#prog span"), Math.floor(q * 100) + "%"); RENDER.minimap($("#mini"));
-    cls($("#b-zoom"), "on", s.opt.zoom); const bo = $("#b-boost"), on = g.boosted(), rdy = now >= s.boostAt; cls(bo, "ready", rdy); cls(bo, "on", on); cls(bo, "wait", !on && !rdy); set($("#boost-t"), on ? "x2 " + clock((s.boostEnd - now) / 1000) : rdy ? "x2" : clock((s.boostAt - now) / 1000));
+    const s = g.s, c = g.c, now = Date.now(); set($("#vibes-n"), fmt(s.vibes)); set($("#rate"), fmt(s.rate) + "/s");
+    set($("#where"), L("Setor ", "Sector ") + (c.sector + 1) + "\n" + L("Fase ", "Stage ") + ((c.n % B.SECTOR) + 1) + "\n" + (c.total - c.alive) + "/" + c.total); set($("#zc b"), fmt(s.zion)); set($("#ph span"), { arsenal: "ARSENAL", rastas: "RASTAS", mission: L("TAREFAS", "MISSIONS"), zion: "ZION" }[tab]); const q = 1 - c.alive / c.total; $("#prog i").style.transform = `scaleX(${q})`; RENDER.minimap($("#mini"));
+    cls($("#b-zoom"), "on", s.opt.zoom); const bo = $("#b-boost"), on = g.boosted(), rdy = now >= s.boostAt; cls(bo, "ready", rdy); cls(bo, "on", on); cls(bo, "wait", !on && !rdy); set($("#boost-t"), on ? "x2 " + clock((s.boostEnd - now) / 1000) : rdy ? "x2 3min" : clock((s.boostAt - now) / 1000));
     $("#energy i").style.transform = `scaleX(${s.energy / B.ENERGY_MAX})`; cls($("#autoR"), "on", s.autoR);
     document.querySelectorAll("[data-r]").forEach((b) => { const k = b.dataset.r, r = RIDDIMS[k], un = s.best >= r.need, cd = g.cd[k] || 0, act = g.act[k] > 0; cls(b, "off", !un || (!act && !g.riddimReady(k))); cls(b, "act", act); b.disabled = !un; b.querySelector("i").style.transform = `scaleY(${un ? (cd > 0 ? 1 - cd / r.cd : Math.min(1, s.energy / r.cost)) : 0})`; set(b.querySelector("span"), un ? (cd > 0 && !act ? Math.ceil(cd) + "" : "") : L("FASE ", "STAGE ") + r.need); });
-    const badge = { rastas: s.chests, mission: s.missions.filter((m) => m.p >= m.g).length, zion: Object.keys(PERM).filter((k) => g.P(k) < PERM[k].max && s.zion >= g.pCost(k)).length ? "!" : 0 };
-    document.querySelectorAll("#nav button").forEach((b) => { const k = b.dataset.t; cls(b, "on", k === tab && (open || innerWidth >= 860)); let e = b.querySelector("em"); if (badge[k]) { if (!e) { e = document.createElement("em"); b.append(e); } set(e, String(badge[k])); } else if (e) e.remove(); });
-    if (open || innerWidth >= 860) panel(); offer();
+    const can = ["dmg", "speed", "crit", "vibes"].some((k) => s.ups[k] < UPS[k].max && g.upCost(k, s.ups[k]) <= s.vibes) || Object.keys(s.weapons).some((k) => g.wCost(k, s.weapons[k]) <= s.vibes);
+    const badge = { arsenal: can && !(open && tab === "arsenal") ? "!" : 0, rastas: s.chests, mission: s.missions.filter((m) => m.p >= m.g).length, zion: Object.keys(PERM).filter((k) => g.P(k) < PERM[k].max && s.zion >= g.pCost(k)).length ? "!" : 0 };
+    document.querySelectorAll("#nav [data-t]").forEach((b) => { const k = b.dataset.t; cls(b, "on", k === tab && open); let e = b.querySelector("em"); if (badge[k]) { if (!e) { e = document.createElement("em"); b.append(e); } set(e, String(badge[k])); } else if (e) e.remove(); });
+    if (open) panel(); offer();
   };
 
   api.toast = (t, col) => { const p = document.createElement("p"); p.textContent = t; if (col) p.style.setProperty("--c", col); $("#toasts").append(p); while ($("#toasts").children.length > 3) $("#toasts").firstChild.remove(); setTimeout(() => p.remove(), 2600); };
@@ -86,23 +88,25 @@ var UI = (function () {
 
   api.card = (r) => { const i = RASTAS.findIndex((x) => x.id === r.id), d = RASTAS[i], c = g.s.cards[r.id]; modal(`<h2>${r.isNew ? L("NOVO RASTA!", "NEW RASTA!") : r.up ? L("LEVEL UP!", "LEVEL UP!") : L("CARTA REPETIDA", "ONE MORE COPY")}</h2><img class="px pic" style="--c:${d.color}" src="${RENDER.cards[i]}" alt=""><p><b style="color:${d.color}">${d.name}</b> · ${L("nível", "level")} ${c.lv}<br>+${pct(d.fx[1] + d.fx[2] * (c.lv - 1))} ${TXT.fx[d.fx[0]]()}</p><button class="big">${L("BLESS UP", "BLESS UP")}</button>`, (m) => (m.querySelector(".big").onclick = close)); };
   api.offline = (v, t) => modal(`<h2>${L("O SOM SEGUIU ROLANDO", "THE SOUND NEVER STOPPED")}</h2><p>${L("Enquanto você estava fora", "While you were away")} (${clock(t)}):</p><div class="hero">+${fmt(v)} VIBES</div><button class="big">${L("RECOLHER", "COLLECT")}</button>`, (m) => (m.querySelector(".big").onclick = () => { SFX.play({ type: "mission" }); close(); }));
-  api.start = (go) => modal(`<h2 style="font-size:22px">${$("#logo").innerHTML}</h2><img class="px pic" style="--c:#FFD700" src="${RENDER.cards[0]}" alt=""><p>${L("A bola quebra tudo sozinha. Você junta vibes, escolhe as armas e liberta os Rastas gigantes.<br><br>Toque na tela para lançar a bola.", "The ball smashes everything on its own. You collect vibes, pick weapons and free the giant Rastas.<br><br>Tap the screen to launch the ball.")}</p><button class="big">${L("SOLTA O SOM", "DROP THE SOUND")}</button>`, (m) => (m.querySelector(".big").onclick = () => { close(); go(); }));
+  api.start = (go) => modal(`<h2 style="font:20px var(--px)">${$("#logo").innerHTML}</h2><img class="px pic" style="--c:#FFD700" src="${RENDER.cards[0]}" alt=""><p>${L("A bola quebra tudo sozinha. Você junta vibes, escolhe as armas e liberta os Rastas gigantes.<br><br>Toque na tela para lançar a bola.", "The ball smashes everything on its own. You collect vibes, pick weapons and free the giant Rastas.<br><br>Tap the screen to launch the ball.")}</p><button class="big">${L("SOLTA O SOM", "DROP THE SOUND")}</button>`, (m) => (m.querySelector(".big").onclick = () => { close(); go(); }));
   function settings() {
     const o = g.s.opt, tg = (k, t) => `<div class="set"><span>${t}</span><button class="chip ${o[k] ? "on" : ""}" data-o="${k}">${o[k] ? "ON" : "OFF"}</button></div>`;
-    modal(`<h2>${L("AJUSTES", "SETTINGS")}</h2>${tg("music", L("Música", "Music"))}${tg("sfx", L("Efeitos", "Effects"))}<div class="set"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05" value="${o.vol}"></div>${tg("shake", L("Tremor de tela", "Screen shake"))}<div class="set"><span>${L("Idioma", "Language")}</span><button class="chip on" id="lang">${L("PT-BR", "ENGLISH")}</button></div><div class="now" id="now"></div><button class="chip" id="next">${L("TROCAR FAIXA", "NEXT TRACK")}</button><div style="height:14px"></div><button class="big">${L("VOLTAR AO JOGO", "BACK TO GAME")}</button><button class="danger" id="wipe">${L("Apagar todo o progresso", "Erase all progress")}</button>`, (m) => {
+    modal(`<h2>${L("AJUSTES", "SETTINGS")}</h2>${tg("music", L("Música", "Music"))}${tg("sfx", L("Efeitos", "Effects"))}<div class="set"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05" value="${o.vol}"></div>${tg("shake", L("Tremor de tela", "Screen shake"))}${document.fullscreenEnabled ? `<div class="set"><span>${L("Tela cheia", "Full screen")}</span><button class="chip ${document.fullscreenElement ? "on" : ""}" id="full">${document.fullscreenElement ? "ON" : "OFF"}</button></div>` : ""}<div class="set"><span>${L("Idioma", "Language")}</span><button class="chip on" id="lang">${L("PT-BR", "ENGLISH")}</button></div><div class="now" id="now"></div><button class="chip" id="next">${L("TROCAR FAIXA", "NEXT TRACK")}</button><div style="height:14px"></div><button class="big">${L("VOLTAR AO JOGO", "BACK TO GAME")}</button><button class="danger" id="wipe">${L("Apagar todo o progresso", "Erase all progress")}</button>`, (m) => {
       const np = () => { const e = $("#now"); if (e) e.textContent = o.music ? MUSIC.title || L("Playlist CryptoRastas Family, no Audius", "CryptoRastas Family playlist, on Audius") : L("Música desligada", "Music off"); }; np(); MUSIC.onchange = np;
       m.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => { const k = b.dataset.o; o[k] = !o[k]; cls(b, "on", o[k]); b.textContent = o[k] ? "ON" : "OFF"; api.applyOpt(); if (k === "music") o.music ? MUSIC.play() : MUSIC.stop(); np(); }));
       $("#vol").oninput = (e) => { o.vol = +e.target.value; api.applyOpt(); }; $("#next").onclick = () => MUSIC.next();
       $("#lang").onclick = () => { o.lang = LANG = LANG === "pt" ? "en" : "pt"; api.applyOpt(); chrome(); $("#offer")._k = null; queue.shift(); settings(); };
+      const fu = $("#full"); if (fu) fu.onclick = async () => { try { await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (e) {} const on = !!document.fullscreenElement; cls(fu, "on", on); fu.textContent = on ? "ON" : "OFF"; };
       let sure = 0; $("#wipe").onclick = (e) => { if (!sure++) { e.target.textContent = L("Toque de novo para apagar tudo, sem volta", "Tap again to erase everything for good"); return; } api.onwipe(); }; m.querySelector(".big").onclick = close; });
   }
   api.applyOpt = () => { const o = g.s.opt; SFX.on = o.sfx; SFX.setVol(o.vol); MUSIC.setVol(o.vol * 0.7); document.documentElement.lang = LANG === "pt" ? "pt-BR" : "en"; };
 
   api.init = function (game) {
     g = game; LANG = g.s.opt.lang || (/^pt/i.test(navigator.language) ? "pt" : "en"); chrome(); api.applyOpt();
-    $("#b-gear").onclick = settings; $("#b-zoom").onclick = () => { g.s.opt.zoom = !g.s.opt.zoom; api.tick(); }; $("#b-boost").onclick = () => { if (!g.useBoost()) api.toast(L("O boost ainda está carregando", "Boost is still charging")); api.tick(); };
+    $("#b-gear").onclick = settings; $("#b-zoom").onclick = () => { g.s.opt.zoom = !g.s.opt.zoom; api.tick(); }; $("#b-fold").onclick = () => { fold(!open); };
+    const fold = (v) => { open = g.s.opt.open = v; cls($("#dock"), "shut", !open); api.tick(); };
     $("#riddims").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "autoR") g.s.autoR = !g.s.autoR; else g.riddim(b.dataset.r); api.tick(); };
-    $("#nav").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (innerWidth < 860 && b.dataset.t === tab && open) open = false; else { tab = b.dataset.t; open = true; } cls($("#panel"), "shut", !open); api.tick(); };
+    $("#nav").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "b-boost") { if (!g.useBoost()) api.toast(L("O boost ainda está carregando", "Boost is still charging")); return api.tick(); } const same = b.dataset.t === tab; tab = b.dataset.t; fold(!(same && open)); };
     $("#offer").onclick = (e) => { const b = e.target.closest("[data-w]"); if (b) { g.pick(b.dataset.w); api.tick(); } };
     const P = $("#panel"); let hold, held = false; const stop = () => { clearTimeout(hold); clearInterval(hold); };
     const act = (b) => { const k = b.closest(".row").dataset.k, ok = PANELS[tab].buy(k); api.tick(); return ok; };
@@ -112,7 +116,7 @@ var UI = (function () {
     P.addEventListener("pointerdown", (e) => { stop(); held = false; const b = e.target.closest(".buy"); if (!b || tab === "mission") return; hold = setTimeout(() => { held = true; hold = setInterval(() => { if (!b.isConnected || !act(b)) stop(); }, 70); }, 380); });
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => P.addEventListener(t, stop)); P.addEventListener("contextmenu", (e) => e.preventDefault());
     addEventListener("keydown", (e) => { if (e.repeat || api.busy()) return; const k = Object.keys(RIDDIMS)[+e.key - 1]; if (k) g.riddim(k); if (e.key === "z") $("#b-zoom").click(); });
-    api.tick();
+    fold(g.s.opt.open ?? innerWidth >= 860);
   };
   return api;
 })();

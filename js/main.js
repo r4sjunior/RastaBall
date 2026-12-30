@@ -9,8 +9,14 @@
   function away(sec) { if (sec < 60 || !g.s.rate) return; const t = Math.min(sec, g.offlineCap()); const v = g.s.rate * t * g.offlineEff(); if (v >= 1) { g.s.vibes += v; UI.offline(v, t); } }
   if (save && save.last) away((Date.now() - save.last) / 1000);
 
-  const pad = () => { RENDER.pad.t = document.getElementById("hud").getBoundingClientRect().bottom - 38; RENDER.resize(); };
-  new ResizeObserver(pad).observe(document.getElementById("stage")); pad(); if (document.fonts) document.fonts.ready.then(pad);
+  // A tela do jogo é a janela toda; a interface flutua por cima e a câmera centraliza no que sobra.
+  const app = document.getElementById("app"), dock = document.getElementById("dock"), hud = document.getElementById("hud");
+  const pad = () => {
+    const H = app.clientHeight, lado = getComputedStyle(dock).getPropertyValue("--lado").trim() === "1", P = RENDER.pad;
+    P.r = lado ? dock.offsetWidth : 0; P.b = lado ? 12 : dock.offsetHeight; app.style.setProperty("--side", P.r + "px"); app.style.setProperty("--dock", (lado ? 0 : P.b) + "px");
+    P.t = Math.min(hud.getBoundingClientRect().bottom - 38, H * 0.17); RENDER.resize();
+  };
+  const ro = new ResizeObserver(pad); [app, dock, hud].forEach((e) => ro.observe(e)); pad(); if (document.fonts) document.fonts.ready.then(pad);
 
   let started = false; const start = () => { SFX.unlock(); if (!started) { started = true; if (g.s.opt.music) MUSIC.play(); } };
   addEventListener("pointerdown", start, { capture: true }); addEventListener("keydown", start, { capture: true });

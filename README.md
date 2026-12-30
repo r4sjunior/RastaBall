@@ -7,7 +7,7 @@ Idle game CryptoRastas, com a estética do Rastetris. HTML/CSS/JS puro, sem buil
 - **Resistência e bola:** `DMG`, `HITS` e `BALL` em `js/core.js`; `node tests/hits.js` confere as 6 batidas.
 - **Ritmo:** `node tests/voltas.js <semente> <horas>` mostra o tempo de cada fase por volta (alvo: 5 min ou mais, cerca de 10 voltas); `node tests/armas.js <nível>` compara as armas. `MIN_HITS` é o piso de batidas por bloco.
 - **Formas das fases:** `SHAPES` em `js/core.js`. Veja com `node tests/sim.js --formas`.
-- **Teste no navegador:** `node tests/shots.js <saida> <caminho do playwright> <inicio|chefe|telas>`; as três partes podem rodar juntas.
+- **Teste no navegador:** `node tests/shots.js <saida> <caminho do playwright> <inicio|chefe|telas|responsivo>`; as partes podem rodar juntas. `responsivo` confere 9 tamanhos de tela, com o painel aberto e fechado.
 - **Desempenho:** `node tests/perf.js <caminho do playwright>` (rode sozinho).
 - **Avatares dos blocos:** a pasta `avatares/` guarda 10.183 CryptoRastas originais em 24x24 px, com o número do token no nome. Para pôr ou tirar algum, mexa na pasta e rode `python tools/avatares.py` (precisa de Pillow e numpy), que refaz `assets/colecao.png`.
 - **Rastas do time e chefes:** `js/avatars.js` (gerado por `tools/avatars.js`); ícones em `tools/icons.js`.

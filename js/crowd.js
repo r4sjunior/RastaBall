@@ -11,5 +11,7 @@ var CROWD = (function () {
   const who = (i) => (((base + (ordem[i] || 0)) % N) * P) % N;
   // recorte = true: só o personagem, sem a bandeira do fundo (retrato dos chefes)
   function draw(g, i, x, y, s, recorte) { if (!ready) return; const n = who(i); if (!recorte) g.drawImage(flag, x, y, s, s); g.drawImage(img, (n % COLS) * S, Math.floor(n / COLS) * S, S, S, x, y, s, s); }
-  return { start, who, draw, both, N, S };
+  // um pedaço do avatar (para os estilhaços)
+  function piece(g, i, cx, cy, k, x, y, s) { if (!ready) return; const n = who(i); g.drawImage(flag, cx, cy, k, k, x, y, s, s); g.drawImage(img, (n % COLS) * S + cx, Math.floor(n / COLS) * S + cy, k, k, x, y, s, s); }
+  return { start, who, draw, piece, both, N, S };
 })();

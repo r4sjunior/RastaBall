@@ -1,14 +1,14 @@
-// Teste no navegador real, em 3 partes independentes (podem rodar ao mesmo tempo).
-// Uso: node tests/shots.js <pasta de saída> <caminho do playwright> <inicio|chefe|telas>
+// Teste no navegador real, em 4 partes independentes (podem rodar ao mesmo tempo).
+// Uso: node tests/shots.js <pasta de saída> <caminho do playwright> <inicio|chefe|telas|responsivo>
 const http = require("http"), fs = require("fs"), path = require("path"), [, , out, pw, part] = process.argv, { chromium } = require(pw), root = path.join(__dirname, "..");
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".ttf": "font/ttf", ".png": "image/png", ".webmanifest": "application/json" };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split("?")[0].replace(/\/$/, "/index.html")); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": mime[path.extname(f)] || "text/plain" }); r.end(d); }); }).listen(0);
 const errs = [], log = (...a) => console.log(`[${part}]`, ...a), shot = (p, n) => p.screenshot({ path: path.join(out, n + ".png") });
-let br; const page = async (w, h, touch) => { const c = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: touch, isMobile: touch, locale: "pt-BR" }); c.setDefaultTimeout(6000); await c.route(/audius/, (r) => r.abort()); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.stack)); p.on("console", (m) => m.type() === "error" && !/ERR_FAILED/.test(m.text()) && errs.push(m.text())); await p.goto(`http://localhost:${srv.address().port}/`); return p; };
+let br; const page = async (w, h, touch, dpr = 2) => { const c = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch, locale: "pt-BR" }); c.setDefaultTimeout(6000); await c.route(/audius/, (r) => r.abort()); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.stack)); p.on("console", (m) => m.type() === "error" && !/ERR_FAILED/.test(m.text()) && errs.push(m.text())); await p.goto(`http://localhost:${srv.address().port}/`); return p; };
 const PARTS = {
   async inicio() {
     const p = await page(390, 844, true); await p.waitForTimeout(400); await shot(p, "1-inicio"); await p.click("#modal .big"); await p.waitForTimeout(600); await shot(p, "2-abertura"); await p.waitForTimeout(1800);
-    await p.touchscreen.tap(200, 215); await p.waitForTimeout(200); await shot(p, "3-oferta"); await p.click("#offer button"); await p.waitForTimeout(6000); await p.evaluate(() => { G.s.vibes += 500; }); await p.waitForTimeout(500); await p.click('[data-k="u:dmg"] .buy'); log("nível de dano:", await p.evaluate(() => G.s.ups.dmg)); await shot(p, "4-jogo");
+    await p.touchscreen.tap(200, 215); await p.waitForTimeout(200); await shot(p, "3-oferta"); await p.click("#offer button"); await p.waitForTimeout(6000); await p.evaluate(() => { G.s.vibes += 500; }); await p.waitForTimeout(500); await shot(p, "3b-tela-cheia"); await p.click("[data-t=arsenal]"); await p.click('[data-k="u:dmg"] .buy'); log("nível de dano:", await p.evaluate(() => G.s.ups.dmg)); await shot(p, "4-jogo");
   },
   async chefe() {
     const p = await page(390, 844, true); await p.click("#modal .big");
@@ -26,6 +26,17 @@ const PARTS = {
     const d = await page(1366, 768, false); await d.click("#modal .big"); await d.evaluate(() => { G.s.weapons = { tetro: 9, smoke: 10, vinyl: 4 }; G.s.offer = null; G.s.ups.dmg = 10; G.s.n = 5; G.load(5); G.s.opt.zoom = false; }); await d.waitForTimeout(4000); await shot(d, "14-desktop");
     log("fps:", (await d.evaluate(() => new Promise((r) => { let n = 0, t = performance.now(); const f = () => (++n, performance.now() - t > 3000 ? r(n / 3) : requestAnimationFrame(f)); f(); }))).toFixed(0));
     const s = await page(360, 640, true); await s.click("#modal .big"); await s.waitForTimeout(2200); await shot(s, "15-pequeno"); log("rolagem lateral:", await s.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+  },
+  async responsivo() { // o jogo ocupa a janela toda e nada da interface sai dela, com o painel aberto e fechado
+    const T = [[320, 568], [360, 740], [412, 915], [844, 390], [667, 375], [768, 1024], [1024, 768], [1366, 768], [1920, 1080]]; let ruins = 0;
+    const fila = [...T], um = async ([w, h]) => { const p = await page(w, h, w < 1100, 1); await p.click("#modal .big"); await p.waitForTimeout(1800);
+      for (const ab of [0, 1]) { if ((await p.evaluate(() => !document.querySelector("#dock").classList.contains("shut"))) !== !!ab) await p.click(ab ? "[data-t=arsenal]" : "#b-fold"); await p.waitForTimeout(900); await shot(p, `r-${w}x${h}-${ab ? "aberto" : "fechado"}`);
+        const f = await p.evaluate(() => { const r = (e) => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, c = r(document.querySelector("#game")), out = []; if (c.width !== W || c.height !== H) out.push("canvas " + c.width + "x" + c.height); if (document.documentElement.scrollWidth > W) out.push("rolagem lateral");
+          for (const e of document.querySelectorAll("#hud .ib, #vibes, #mini, #where, #riddims button, #nav button, #b-fold, #offer, #offer button")) { const b = r(e); if (b.width && (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1)) out.push("fora: " + (e.id || e.textContent)); if (e.matches("button") && b.width && e.scrollWidth > e.clientWidth + 1) out.push("texto cortado: " + e.textContent); }
+          const o = r(document.querySelector("#offer")), d = r(document.querySelector("#dock")); if (o.width && o.right > d.left + 1 && o.left < d.right - 1 && o.bottom > d.top + 1) out.push("oferta sob o painel"); return out; });
+        if (f.length) { ruins++; log(w + "x" + h, ab ? "aberto" : "fechado", f.join(" | ")); } } await p.close(); };
+    await Promise.all([0, 1, 2].map(async () => { while (fila.length) await um(fila.shift()); })); // 3 por vez, para não afogar a placa de vídeo
+    log("telas com problema:", ruins, "de", T.length * 2); if (ruins) throw new Error("layout");
   },
 };
 (async () => { let bad = 0; try { br = await chromium.launch({ channel: "chrome", headless: true }); await PARTS[part](); } catch (e) { bad = 1; log("FALHOU", e.message.slice(0, 900)); } log("erros de console:", errs.length, errs.slice(0, 4).join("\n")); if (br) await br.close(); srv.close(); process.exit(bad || errs.length ? 1 : 0); })();
